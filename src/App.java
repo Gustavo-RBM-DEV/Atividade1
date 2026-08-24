@@ -1,10 +1,12 @@
 import java.util.Random;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
-/** 
+/**
  * MIT License
  *
  * Copyright(c) 2024-255 João Caram <caram@pucminas.br>
- *                       Eveline Alonso Veloso
+ * Eveline Alonso Veloso
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -13,7 +15,8 @@ import java.util.Random;
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
+ * The above copyright notice and this permission notice shall be included in
+ * all
  * copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -26,15 +29,16 @@ import java.util.Random;
  */
 
 public class App {
-    static final int[] TAMANHOS_TESTE_GRANDE =  { 31_250_000, 62_500_000, 125_000_000, 250_000_000, 500_000_000 };
-    static final int[] TAMANHOS_TESTE_MEDIO =   {     12_500,     25_000,      50_000,     100_000,     200_000 };
-    static final int[] TAMANHOS_TESTE_PEQUENO = {          3,          6,          12,          24,          48 };
-    static final double NANO_TO_MILLI = 1.0/1_000_000;
+    static final int[] TAMANHOS_TESTE_GRANDE = { 31_250_000, 62_500_000, 125_000_000, 250_000_000, 500_000_000 };
+    static final int[] TAMANHOS_TESTE_MEDIO = { 12_500, 25_000, 50_000, 100_000, 200_000 };
+    static final int[] TAMANHOS_TESTE_PEQUENO = { 3, 6, 12, 24, 48 };
+    static final double NANO_TO_MILLI = 1.0 / 1_000_000;
     static Random aleatorio = new Random(42);
     static long operacoes;
-    
+
     /**
      * Código de teste 1. Este método...
+     * 
      * @param vetor Vetor com dados para teste.
      * @return Uma resposta que significa....
      */
@@ -42,12 +46,14 @@ public class App {
         int resposta = 0;
         for (int i = 0; i < vetor.length; i += 2) {
             resposta += vetor[i] % 2;
+            operacoes++;
         }
         return resposta;
     }
 
     /**
      * Código de teste 2. Este método...
+     * 
      * @param vetor Vetor com dados para teste.
      * @return Uma resposta que significa....
      */
@@ -56,19 +62,23 @@ public class App {
         for (int k = (vetor.length - 1); k > 0; k /= 2) {
             for (int i = 0; i <= k; i++) {
                 contador++;
+                operacoes++;
             }
         }
+
         return contador;
     }
 
     /**
      * Código de teste 3. Este método...
+     * 
      * @param vetor Vetor com dados para teste.
      */
     static void codigo3(int[] vetor) {
         for (int i = 0; i < vetor.length - 1; i++) {
             int menor = i;
             for (int j = i + 1; j < vetor.length; j++) {
+                operacoes++;
                 if (vetor[j] < vetor[menor])
                     menor = j;
             }
@@ -80,10 +90,12 @@ public class App {
 
     /**
      * Código de teste 4 (recursivo). Este método...
+     * 
      * @param n Ponto inicial do algoritmo
      * @return Um inteiro que significa...
      */
     static int codigo4(int n) {
+        operacoes++;
         if (n <= 2)
             return 1;
         else
@@ -91,19 +103,70 @@ public class App {
     }
 
     /**
-     * Gerador de vetores aleatórios de tamanho pré-definido. 
+     * Gerador de vetores aleatórios de tamanho pré-definido.
+     * 
      * @param tamanho Tamanho do vetor a ser criado.
-     * @return Vetor com dados aleatórios, com valores entre 1 e (tamanho/2), desordenado.
+     * @return Vetor com dados aleatórios, com valores entre 1 e (tamanho/2),
+     *         desordenado.
      */
     static int[] gerarVetor(int tamanho) {
         int[] vetor = new int[tamanho];
         for (int i = 0; i < tamanho; i++) {
-            vetor[i] = aleatorio.nextInt(1, tamanho/2);
+            vetor[i] = aleatorio.nextInt(1, tamanho / 2);
         }
-        return vetor;      
+        return vetor;
     }
-    
+
+    static void testarAlgoritmo(String nome, Consumer<int[]> algoritmo, int[] tamanhos) {
+
+        System.out.println("    " + nome + "    ");
+
+        for (int tamanho : tamanhos) {
+            int[] vetor = gerarVetor(tamanho);
+            operacoes = 0;
+            long inicio = System.nanoTime();
+            algoritmo.accept(vetor);
+            long fim = System.nanoTime();
+            double tempo = (fim - inicio) * NANO_TO_MILLI;
+            System.out.println("n = " + tamanho + " operações = " + operacoes + " tempo = " + tempo + " ms");
+        }
+    }
+
+    static void testarAlgoritmo4(String nome, Function<Integer, Integer> algoritmo, int[] valores) {
+
+        System.out.println("   " + nome + "   ");
+
+        for (int n : valores) {
+            operacoes = 0;
+            long inicio = System.nanoTime();
+            int resultado = algoritmo.apply(n);
+            long fim = System.nanoTime();
+            double tempo = (fim - inicio) * NANO_TO_MILLI;
+            System.out.println("n = " + n + "  resultado = " + resultado + " operações = " + operacoes + " tempo = "
+                    + tempo + " ms");
+        }
+    }
+
     public static void main(String[] args) {
-        
+
+        testarAlgoritmo(
+                "Algoritmo 1",
+                App::codigo1,
+                TAMANHOS_TESTE_GRANDE);
+
+        testarAlgoritmo(
+                "Algoritmo 2",
+                App::codigo2,
+                TAMANHOS_TESTE_GRANDE);
+
+        testarAlgoritmo(
+                "Algoritmo 3",
+                App::codigo3,
+                TAMANHOS_TESTE_MEDIO);
+
+        testarAlgoritmo4(
+                "Algoritmo 4",
+                App::codigo4,
+                TAMANHOS_TESTE_PEQUENO);
     }
 }
